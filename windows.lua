@@ -755,5 +755,4 @@ function Windows.moveWindow(window, frame)
         Windows.PaperWM.state.uiWatcherStart(id)
     end)
 end
-
 return Windows

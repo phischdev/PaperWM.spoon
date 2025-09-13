@@ -10,6 +10,7 @@ local ui_watchers = {} -- dictionary of uielement watchers with window id for ke
 local x_positions = {} -- dictionary of horizontal positions with [space][id] for keys
 ---public state
 State.is_floating = {} -- dictionary of boolean with window id for keys
+State.floating_frames = {} -- dictionary of window id to frame table for restoring floated windows
 State.prev_focused_window = nil ---@type Window|nil
 State.pending_window = nil ---@type Window|nil
 
@@ -27,6 +28,7 @@ function State.clear()
     ui_watchers = {}
     x_positions = {}
     State.is_floating = {}
+    State.floating_frames = {}
     State.prev_focused_window = nil
     State.pending_window = nil
 end
@@ -170,6 +172,7 @@ function State.get()
         ui_watchers = ui_watchers,
         x_positions = x_positions,
         is_floating = State.is_floating,
+        floating_frames = State.floating_frames,
         prev_focused_window = State.prev_focused_window,
         pending_window = State.pending_window,
     }
@@ -199,6 +202,12 @@ function State.dump()
     table.insert(output, "\nis_floating:")
     for id, floating in pairs(State.is_floating) do
         if floating then table.insert(output, string.format("  Window ID %d is floating", id)) end
+    end
+
+    table.insert(output, "\nfloating_frames:")
+    for id, frame in pairs(State.floating_frames) do
+        table.insert(output, string.format("  Window ID %d: x=%d, y=%d, w=%d, h=%d",
+            id, frame.x, frame.y, frame.w, frame.h))
     end
 
     table.insert(output, "\nx_positions:")

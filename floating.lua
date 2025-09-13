@@ -26,6 +26,7 @@ end
 ---@param window Window
 function Floating.removeFloating(window)
     Floating.PaperWM.state.is_floating[window:id()] = nil
+    Floating.PaperWM.state.floating_frames[window:id()] = nil
     Floating.persistFloatingList()
 end
 
@@ -57,13 +58,24 @@ function Floating.toggleFloating(window)
         return
     end
 
-    Floating.PaperWM.state.is_floating[window:id()] = (Floating.isFloating(window) == false) and true or nil
+    local id = window:id()
+    local was_floating = Floating.isFloating(window)
+
+    Floating.PaperWM.state.is_floating[id] = (was_floating == false) and true or nil
     Floating.persistFloatingList()
 
     local space = (function()
         if Floating.isFloating(window) then
-            return Floating.PaperWM.windows.removeWindow(window, true)
+            local restore_frame = Floating.PaperWM.state.floating_frames[id]
+            local window_space = Floating.PaperWM.windows.removeWindow(window, true)
+
+            if restore_frame then
+                window:setFrame(restore_frame)
+            end
+
+            return window_space
         else
+            Floating.PaperWM.state.floating_frames[id] = window:frame()
             return Floating.PaperWM.windows.addWindow(window)
         end
     end)()
